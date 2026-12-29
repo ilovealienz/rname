@@ -11,6 +11,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      jar-id: ${{ steps.jar.outputs.artifact-id }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -31,8 +33,42 @@ jobs:
         run: bash scripts/build.sh
 
       - name: Upload plugin JAR
+        id: jar
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           path: target/rname-*.jar
           archive: false
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.jar-id }}
+          path: dist
+          skip-decompress: true
+
+      - name: Publish new versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find dist -type f)
+          [[ ${#files[@]} == 1 ]]
+          file=${files[0]}
+          version=$(unzip -p "$file" META-INF/maven/dev.rname/rname/pom.properties | sed -n 's/^version=//p')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version already published. Skipping."
+            exit 0
+          fi
+          cp "$file" "rname-$version.jar"
+          gh release create "v$version" "rname-$version.jar" \
+            --target "$GITHUB_SHA" --title "RName $version" \
+            --notes "Paper 26.3 · Java 25 · Requires EssentialsX"
