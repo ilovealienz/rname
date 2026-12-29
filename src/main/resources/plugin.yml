@@ -1,0 +1,18 @@
+name: RName
+version: '1.3.7'
+main: dev.rname.RNamePlugin
+api-version: '26.3'
+depend: [Essentials]
+description: EssentialsX-only rainbow nicknames with UUID-tracked first-join setup.
+commands:
+  rname:
+    description: Rainbow your username or a custom nickname.
+    usage: /rname [nickname]
+    permission: rname.use
+permissions:
+  rname.use:
+    description: Allows /rname to rainbow your existing username.
+    default: true
+  rname.custom:
+    description: Allows /rname custom name.
+    default: true

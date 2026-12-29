@@ -1,0 +1,16 @@
+# Requires EssentialsX 2.22.0-compatible API; no external /nick command is dispatched.
+auto-first-join: true
+first-join-delay-ticks: 40
+# Only custom arguments use these limits. The bare command always uses the account name.
+max-custom-length: 32
+# EssentialsX nickname regex may reject spaces even when this setting is true.
+allow-custom-spaces: true
+
+# Message shown only after a successful /rname command.
+# Supports &e / &l / &r colour and formatting codes, &#RRGGBB hex RGB, and %NICK%.
+# %NICK% is replaced with the player's actual Birdflop-coloured nickname.
+# Example: '&eYour nickname is now: &r%NICK%'
+# Example: '&#44CCFFNickname set to: &r%NICK%'
+# A blank string hides the message. Existing config.yml files can add this setting manually.
+messages:
+  nickname-set: 'Nickname set to: %NICK%'
