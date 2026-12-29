@@ -1,0 +1,13 @@
+/target/
+*.jar
+*.class
+*.log
+*.pyc
+__pycache__/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
+/plugins/
+/players.yml
